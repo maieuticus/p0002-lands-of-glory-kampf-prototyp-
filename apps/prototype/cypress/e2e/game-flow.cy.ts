@@ -92,8 +92,9 @@ describe('Brettaktionen und Core-Synchronisierung', () => {
       expect(api.getState()).to.equal(before);
     });
     cy.get('#game-notification')
-      .should('not.have.attr', 'hidden')
-      .and('have.class', 'error');
+      .should('not.have.attr', 'hidden');
+    cy.get('#game-notification')
+      .should('have.class', 'error');
   });
 
   it('erzwingt die Festhalte-Auswahl und sperrt während der Kampfanimation weitere Eingaben', () => {
