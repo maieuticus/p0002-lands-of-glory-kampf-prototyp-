@@ -39,6 +39,30 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Install Cypress binary explicitly
+        run: npx cypress install
+      - name: Verify Cypress binary
+        run: npx cypress verify
+      - name: Verify Vite server startup
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run dev:e2e > /tmp/lands-of-glory-vite.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat /tmp/lands-of-glory-vite.log' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent --output /dev/null 'http://127.0.0.1:3000/?e2e=1'; then
+              echo "Vite server responded successfully"
+              exit 0
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              echo "Vite server exited before becoming ready"
+              exit 1
+            fi
+            sleep 2
+          done
+          echo "Vite server did not become ready within 60 seconds"
+          exit 1
       - uses: cypress-io/github-action@v6
         with:
           install: false
